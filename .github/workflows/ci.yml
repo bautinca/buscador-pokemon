@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Linter y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Linter
+        run: bin/ci lint
+      - name: Tests unitarios
+        run: bin/ci unit
+      - name: Tests de integración
+        run: bin/ci integration
+      - name: Tests de aceptación (Gherkin)
+        run: bin/ci acceptance

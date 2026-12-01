@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Infraestructura de producción. No contiene secretos: Render genera las
+# credenciales de la base y se las pasa al servicio web.
+databases:
+  - name: pokedex-db
+    plan: free
+    region: ohio
+    postgresMajorVersion: "17"
+    databaseName: pokedex_production
+    user: pokedex
+    ipAllowList: [] # Solo accesible desde la red privada de Render.
+
+services:
+  - type: web
+    name: pokedex-web
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off" # Solo despliega el pipeline CI/CD, al crear un tag.
+    healthCheckPath: /health
+    envVars:
+      - key: RACK_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pokedex-db
+          property: connectionString

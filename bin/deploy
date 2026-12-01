@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Despliega un commit en Render y espera hasta que esté sirviendo tráfico.
+# Requiere: RENDER_DEPLOY_HOOK_URL (secreto), RENDER_APP_URL y COMMIT_SHA.
+set -euo pipefail
+
+: "${RENDER_DEPLOY_HOOK_URL:?Falta el secreto RENDER_DEPLOY_HOOK_URL}"
+: "${RENDER_APP_URL:?Falta la variable RENDER_APP_URL}"
+: "${COMMIT_SHA:?Falta COMMIT_SHA}"
+
+echo "Solicitando a Render el despliegue de ${COMMIT_SHA}"
+# La URL contiene una clave: se pasa por stdin y no se imprime la respuesta.
+printf 'url = "%s&ref=%s"\n' "$RENDER_DEPLOY_HOOK_URL" "$COMMIT_SHA" \
+  | curl --silent --show-error --fail --request POST --output /dev/null --config -
+
+health_url="${RENDER_APP_URL%/}/health"
+attempts="${DEPLOY_ATTEMPTS:-90}"
+for ((attempt = 1; attempt <= attempts; attempt++)); do
+  if curl --silent --fail --max-time 60 "$health_url" | grep -q "\"commit\":\"${COMMIT_SHA}\""; then
+    echo "✔ ${COMMIT_SHA} está en producción"
+    exit 0
+  fi
+  echo "Esperando el despliegue (${attempt}/${attempts})"
+  sleep "${DEPLOY_INTERVAL:-10}"
+done
+
+echo "✘ ${health_url} no publicó el commit a tiempo. Revisa los logs en Render." >&2
+exit 1

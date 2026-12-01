@@ -1,0 +1,38 @@
+# Ambiente efímero de tests, idéntico en local y en GitHub Actions.
+# La base vive en memoria y no publica puertos: sus credenciales no son secretas.
+name: pokedex-test
+
+services:
+  test:
+    build:
+      context: .
+      target: development
+    environment:
+      RACK_ENV: test
+      DATABASE_URL: postgres://test:test@db:5432/pokedex_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Igual que "test" pero sin base: el linter y los unitarios no la necesitan.
+  isolated:
+    build:
+      context: .
+      target: development
+    environment:
+      RACK_ENV: test
+    network_mode: none
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: pokedex_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U test -d pokedex_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

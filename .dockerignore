@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+.github
+.githooks
+log
+tmp
+coverage
+README.md

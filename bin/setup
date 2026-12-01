@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Prepara el ambiente local: genera credenciales y activa el hook de pre-push.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [[ -f .env ]]; then
+  echo "✔ .env ya existe, no se modifica"
+else
+  password="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  (umask 077 && sed "s/__GENERAR__/${password}/" .env.example > .env)
+  echo "✔ .env creado con una contraseña aleatoria"
+fi
+
+if git rev-parse --git-dir > /dev/null 2>&1; then
+  git config core.hooksPath .githooks
+  echo "✔ hook de pre-push activado"
+else
+  echo "⚠ Todavía no es un repositorio git: ejecuta 'git init' y vuelve a correr bin/setup"
+fi

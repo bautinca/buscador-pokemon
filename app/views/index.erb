@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Escribe el nombre de un Pokémon y descubre toda su información.">
+  <title>Buscador de Pokémon</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="search">
+    <h1>Buscador de Pokémon</h1>
+    <form id="search-form" class="search__form">
+      <label for="pokemon-name">Nombre del Pokémon</label>
+      <div class="search__row">
+        <input id="pokemon-name" name="name" type="text" required maxlength="50"
+               placeholder="Por ejemplo, Pikachu" autocomplete="off"
+               autocapitalize="none" spellcheck="false" autofocus>
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+    <p id="status" class="search__status" role="status"></p>
+  </header>
+
+  <main id="result" hidden>
+    <section class="cover">
+      <div class="cover__text">
+        <p class="cover__number" data-field="number"></p>
+        <h2 data-field="name"></h2>
+        <p class="cover__genus" data-field="genus"></p>
+        <ul class="chips" data-list="types"></ul>
+        <p class="cover__description" data-field="description"></p>
+      </div>
+      <img id="cover-image" class="cover__image" alt="" width="475" height="475">
+    </section>
+
+    <div class="details">
+      <section>
+        <h3>Estadísticas base</h3>
+        <dl id="stats" class="stats"></dl>
+      </section>
+      <section>
+        <h3>Ficha</h3>
+        <dl id="facts" class="facts"></dl>
+      </section>
+      <section>
+        <h3>Habilidades</h3>
+        <ul class="chips" data-list="abilities"></ul>
+      </section>
+      <section class="details__wide">
+        <details>
+          <summary>Movimientos (<span data-field="moveCount"></span>)</summary>
+          <ul class="chips chips--small" data-list="moves"></ul>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>Datos e imágenes de <a href="https://pokeapi.co" rel="noreferrer">PokéAPI</a></footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: Pokédex API
+  version: 1.0.0
+  description: Descubre Pokémon por nombre. Solo admite los métodos GET y POST.
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/v1/pokemons:
+    post:
+      operationId: discoverPokemon
+      summary: Descubre un Pokémon y lo agrega a la Pokédex
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DiscoverPokemon' }
+            example: { name: pikachu }
+      responses:
+        '201':
+          description: Pokémon descubierto por primera vez
+          headers:
+            Location:
+              description: URL del recurso creado
+              schema: { type: string }
+          content: &pokemon
+            application/json:
+              schema: { $ref: '#/components/schemas/Pokemon' }
+        '200':
+          description: El Pokémon ya estaba en la Pokédex
+          content: *pokemon
+        '400': &error
+          description: El cuerpo no es JSON válido o le falta el nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { <<: *error, description: No existe un Pokémon con ese nombre }
+        '415': { <<: *error, description: El Content-Type no es application/json }
+        '422': { <<: *error, description: El nombre no tiene un formato válido }
+        '502': { <<: *error, description: PokéAPI no está disponible }
+        '503': { <<: *error, description: La base de datos no está disponible }
+  /api/v1/pokemons/{name}:
+    get:
+      operationId: getPokemon
+      summary: Obtiene un Pokémon ya descubierto
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+          example: pikachu
+      responses:
+        '200':
+          description: Pokémon encontrado
+          content: *pokemon
+        '404': { <<: *error, description: Ese Pokémon todavía no fue descubierto }
+        '422': { <<: *error, description: El nombre no tiene un formato válido }
+        '503': { <<: *error, description: La base de datos no está disponible }
+  /health:
+    get:
+      operationId: getHealth
+      summary: Estado del servicio y commit desplegado
+      responses:
+        '200':
+          description: El servicio está activo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+components:
+  schemas:
+    DiscoverPokemon:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 50 }
+    Pokemon:
+      type: object
+      additionalProperties: false
+      required: [number, name, image_url, height_m, weight_kg, base_experience,
+                 types, abilities, stats, total_stats, moves, species]
+      properties:
+        number: { type: integer }
+        name: { type: string }
+        image_url: { type: [string, 'null'] }
+        height_m: { type: number }
+        weight_kg: { type: number }
+        base_experience: { type: [integer, 'null'] }
+        types: { type: array, items: { type: string } }
+        abilities:
+          type: array
+          items:
+            type: object
+            required: [name, hidden]
+            properties:
+              name: { type: string }
+              hidden: { type: boolean }
+        stats:
+          type: array
+          items:
+            type: object
+            required: [name, value]
+            properties:
+              name: { type: string }
+              value: { type: integer }
+        total_stats: { type: integer }
+        moves: { type: array, items: { type: string } }
+        species:
+          type: object
+          additionalProperties: false
+          required: [genus, description, generation, habitat, color, capture_rate,
+                     base_happiness, evolves_from, rarity]
+          properties:
+            genus: { type: [string, 'null'] }
+            description: { type: [string, 'null'] }
+            generation: { type: string }
+            habitat: { type: [string, 'null'] }
+            color: { type: [string, 'null'] }
+            capture_rate: { type: [integer, 'null'] }
+            base_happiness: { type: [integer, 'null'] }
+            evolves_from: { type: [string, 'null'] }
+            rarity: { type: string, enum: [common, legendary, mythical] }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    Health:
+      type: object
+      required: [status, commit]
+      properties:
+        status: { type: string, enum: [ok] }
+        commit: { type: string }

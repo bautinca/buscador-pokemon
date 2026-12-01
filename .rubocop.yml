@@ -1,0 +1,30 @@
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - vendor/**/*
+
+Layout/LineLength:
+  Max: 100
+
+Metrics/MethodLength:
+  Max: 15
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+Metrics/BlockLength:
+  Exclude:
+    - spec/**/*
+
+Style/Documentation:
+  Enabled: false
+
+# "class X < Data.define" permite que Zeitwerk y la documentación vean la clase.
+Style/DataInheritance:
+  Enabled: false
+
+# Nombres de pasos y datos en español.
+Style/AsciiComments:
+  Enabled: false

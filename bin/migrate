@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../config/environment'
+
+Pokedex::CompositionRoot.new(ENV).schema_migrator.migrate
+puts 'Base de datos migrada'

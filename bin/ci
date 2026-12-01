@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Pipeline de calidad. Lo usan el hook de pre-push y GitHub Actions.
+#   bin/ci                 corre todas las etapas, en orden
+#   bin/ci lint unit ...   corre solo las etapas indicadas
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+compose() { docker compose -f compose.test.yml "$@"; }
+cleanup() { compose down --volumes --remove-orphans > /dev/null 2>&1 || true; }
+trap cleanup EXIT
+
+run_stage() {
+  echo "▶ $1"
+  case "$1" in
+    lint)        compose run --rm isolated bundle exec rubocop ;;
+    unit)        compose run --rm isolated bundle exec rspec spec/unit ;;
+    integration) compose run --rm test bundle exec rspec spec/integration ;;
+    acceptance)  compose run --rm test bundle exec cucumber ;;
+    *) echo "Etapa desconocida: $1 (lint | unit | integration | acceptance)" >&2; return 2 ;;
+  esac
+}
+
+[[ $# -gt 0 ]] || set -- lint unit integration acceptance
+
+compose build --quiet test isolated
+for stage in "$@"; do run_stage "$stage"; done
+echo "✔ Pipeline aprobado: $*"

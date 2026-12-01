@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Nada se sube a GitHub si el pipeline de calidad no está en verde.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "✘ Hay cambios sin commitear: se probaría algo distinto de lo que se sube." >&2
+  exit 1
+fi
+
+exec bin/ci < /dev/null
